@@ -1,0 +1,807 @@
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  font-weight: 500;
+  color: #646cff;
+  text-decoration: inherit;
+}
+a:hover {
+  color: #535bf2;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1, h2, h3 {
+  margin: 0 0 10px 0;
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 1.5em;
+}
+
+h3 {
+  font-size: 1.2em;
+}
+
+#app {
+  max-width: 100%;
+  width: 100%;
+  height: 100vh;
+  margin: 0 auto;
+  text-align: center;
+}
+
+#map-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+}
+
+#sidebar {
+  width: 300px;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #333;
+  padding: 20px;
+  box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+  z-index: 1000;
+  overflow-y: auto;
+  transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+#sidebar.collapsed {
+  transform: translateX(-100%);
+  position: absolute;
+}
+
+.sidebar-header {
+  border-bottom: 1px solid #eee;
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.toggle-button {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #666;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toggle-button:hover {
+  color: #333;
+}
+
+#map-wrapper {
+  flex: 1;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+#map-wrapper.full-width {
+  width: 100%;
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+}
+
+.show-sidebar-button {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+  cursor: pointer;
+  display: none;
+  z-index: 999;
+}
+
+.show-sidebar-button:hover {
+  background-color: #f0f0f0;
+}
+
+.feature-section {
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+.feature-section p {
+  font-size: 0.9em;
+  color: #666;
+  line-height: 1.4;
+}
+
+.feature-button {
+  padding: 10px 15px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  width: 100%;
+}
+
+.feature-button:hover {
+  background-color: #45a049;
+}
+
+#search-box {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+#search-input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 16px;
+  flex: 1;
+}
+
+#search-button {
+  padding: 10px 15px;
+  background-color: #2196F3;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+#search-button:hover {
+  background-color: #0b7dda;
+}
+
+/* Adjustments for Leaflet controls */
+.leaflet-top.leaflet-left {
+  top: 20px !important;
+  left: 330px !important;
+}
+
+#map-wrapper.full-width .leaflet-top.leaflet-left {
+  left: 70px !important;
+}
+
+.leaflet-top.leaflet-right {
+  top: 20px !important;
+  right: 20px !important;
+}
+
+.leaflet-bar a {
+  background-color: #fff;
+  border-bottom: 1px solid #ccc;
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  color: black;
+}
+
+.leaflet-bar a:hover {
+  background-color: #f4f4f4;
+}
+
+/* Menu bar responsive adjustments */
+@media (max-width: 600px) {
+  .menu-bar {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 10px !important;
+    left: 10px !important;
+    right: 10px !important;
+    transform: none !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  
+  #menu-toggle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  
+  .menu-dropdown {
+    left: 10px;
+    right: 10px;
+    bottom: 70px;
+    top: auto;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  
+  .menu-dropdown.show {
+    display: flex;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+  a:hover {
+    color: #747bff;
+  }
+  #sidebar {
+    background-color: rgba(249, 249, 249, 0.9);
+  }
+}
+
+/* Leaflet overrides */
+.leaflet-container {
+  font-family: inherit;
+}
+
+/* User location marker with pulsing animation */
+.user-location-marker {
+  background: none;
+  border: none;
+}
+
+.user-location-marker .pulse {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #4285F4;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 0 rgba(66, 133, 244, 0.7);
+  animation: pulse 2s infinite;
+  position: relative;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(66, 133, 244, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 15px rgba(66, 133, 244, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(66, 133, 244, 0);
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+}
+
+/* Traffic incident styling */
+.leaflet-popup-content {
+  margin: 8px 12px;
+  line-height: 1.4;
+  font-size: 13px;
+}
+
+.leaflet-popup-content b {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+  color: #333;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+   ======================================== */
+
+/* Tablets and Small Laptops (max-width: 1024px) */
+@media screen and (max-width: 1024px) {
+  #sidebar {
+    width: 250px;
+    padding: 15px;
+  }
+  
+  .menu-bar {
+    top: 5px !important;
+    padding: 8px 12px !important;
+    gap: 8px !important;
+  }
+  
+  .menu-bar button {
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+  }
+  
+  .sidebar-header h2 {
+    font-size: 1.3em;
+  }
+  
+  .feature-section h3 {
+    font-size: 1.1em;
+  }
+  
+  .leaflet-top.leaflet-left {
+    left: 280px !important;
+  }
+}
+
+/* Mobile Landscape and Small Tablets (max-width: 768px) */
+@media screen and (max-width: 768px) {
+  #sidebar {
+    width: 200px;
+    padding: 12px;
+  }
+  
+  .menu-bar {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    max-width: 95% !important;
+    padding: 6px 10px !important;
+  }
+  
+  .menu-bar button {
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+  }
+  
+  .menu-bar .separator {
+    display: none !important;
+  }
+  
+  .sidebar-header h2 {
+    font-size: 1.2em;
+  }
+  
+  .feature-section {
+    margin-bottom: 18px;
+  }
+  
+  .feature-section h3 {
+    font-size: 1em;
+  }
+  
+  .feature-button {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  
+  #search-input {
+    padding: 8px;
+    font-size: 14px;
+  }
+  
+  #search-button {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  
+  .leaflet-top.leaflet-left {
+    left: 230px !important;
+  }
+  
+  /* AI Dashboards responsive */
+  #ai-dashboard {
+    width: 95% !important;
+    max-height: 85vh !important;
+  }
+}
+
+/* Mobile Portrait (max-width: 600px) */
+@media screen and (max-width: 600px) {
+  body {
+    min-width: 100%;
+  }
+  
+  #sidebar {
+    position: absolute;
+    width: 80%;
+    max-width: 280px;
+    height: 100%;
+    transform: translateX(-100%);
+    box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+    z-index: 2000;
+  }
+  
+  #sidebar:not(.collapsed) {
+    transform: translateX(0);
+  }
+  
+  .show-sidebar-button {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    z-index: 1500;
+  }
+  
+  #map-wrapper {
+    width: 100% !important;
+  }
+  
+  .leaflet-top.leaflet-left {
+    left: 70px !important;
+    top: 10px !important;
+  }
+  
+  .leaflet-top.leaflet-right {
+    top: 10px !important;
+    right: 10px !important;
+  }
+  
+  .menu-bar {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 10px !important;
+    left: 10px !important;
+    right: 10px !important;
+    transform: none !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+  
+  .menu-bar button {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+  }
+  
+  /* AI Dashboards full-screen on mobile */
+  #ai-dashboard {
+    width: 100% !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    border-radius: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    transform: none !important;
+  }
+  
+  #ai-dashboard > div:first-child {
+    border-radius: 0 !important;
+  }
+  
+  /* Notifications responsive */
+  #route-notification,
+  .notification {
+    top: 10px !important;
+    right: 10px !important;
+    left: 10px !important;
+    max-width: calc(100% - 20px) !important;
+  }
+  
+  /* Leaflet controls smaller */
+  .leaflet-bar a {
+    width: 26px;
+    height: 26px;
+    line-height: 26px;
+    font-size: 14px;
+  }
+  
+  .leaflet-control-zoom {
+    margin-top: 10px !important;
+  }
+  
+  .leaflet-control-layers {
+    max-width: 200px !important;
+  }
+  
+  /* Popup content smaller */
+  .leaflet-popup-content {
+    font-size: 12px;
+    max-width: 200px !important;
+  }
+  
+  .leaflet-popup-content b {
+    font-size: 13px;
+  }
+}
+
+/* Small Mobile (max-width: 400px) */
+@media screen and (max-width: 400px) {
+  #sidebar {
+    width: 75%;
+    padding: 10px;
+  }
+  
+  .sidebar-header h2 {
+    font-size: 1.1em;
+  }
+  
+  .feature-section h3 {
+    font-size: 0.95em;
+  }
+  
+  .feature-button {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  
+  #search-input {
+    padding: 7px;
+    font-size: 13px;
+  }
+  
+  #search-button {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  
+  .menu-bar button {
+    font-size: 12px !important;
+    padding: 8px 10px !important;
+  }
+  
+  .leaflet-bar a {
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+    font-size: 12px;
+  }
+}
+
+/* Landscape orientation adjustments */
+@media screen and (max-height: 500px) and (orientation: landscape) {
+  #sidebar {
+    padding: 10px;
+  }
+  
+  .sidebar-header {
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+  }
+  
+  .feature-section {
+    margin-bottom: 12px;
+  }
+  
+  .feature-section h3 {
+    font-size: 0.95em;
+    margin-bottom: 5px;
+  }
+  
+  .feature-button {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  
+  .menu-bar {
+    flex-direction: row !important;
+    bottom: 5px !important;
+    padding: 5px 8px !important;
+    gap: 5px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    max-height: none !important;
+  }
+  
+  .menu-bar button {
+    white-space: nowrap !important;
+    font-size: 11px !important;
+    padding: 5px 8px !important;
+  }
+}
+
+/* Print styles */
+@media print {
+  #sidebar,
+  .menu-bar,
+  .show-sidebar-button,
+  .leaflet-control-zoom,
+  .leaflet-control-layers,
+  #route-notification {
+    display: none !important;
+  }
+  
+  #map-wrapper {
+    width: 100% !important;
+  }
+  
+  #map {
+    width: 100% !important;
+    height: 100vh !important;
+  }
+}
+
+/* High DPI screens */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .leaflet-bar a {
+    border-width: 0.5px;
+  }
+  
+  .user-location-marker .pulse {
+    border-width: 2px;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color: #e8eaed;
+    background-color: #202124;
+  }
+  
+  #sidebar {
+    background-color: rgba(32, 33, 36, 0.95);
+    color: #e8eaed;
+  }
+  
+  .sidebar-header {
+    border-bottom-color: #3c4043;
+  }
+  
+  .toggle-button {
+    color: #9aa0a6;
+  }
+  
+  .toggle-button:hover {
+    color: #e8eaed;
+  }
+  
+  .feature-section p,
+  .feature-section small {
+    color: #9aa0a6;
+  }
+  
+  #search-input {
+    background-color: #303134;
+    border-color: #5f6368;
+    color: #e8eaed;
+  }
+  
+  #search-button,
+  .feature-button {
+    background-color: #8ab4f8;
+    color: #202124;
+  }
+  
+  #search-button:hover,
+  .feature-button:hover {
+    background-color: #aecbfa;
+  }
+  
+  .menu-bar {
+    background: rgba(32, 33, 36, 0.95) !important;
+  }
+  
+  .show-sidebar-button {
+    background-color: #303134;
+    border-color: #5f6368;
+    color: #e8eaed;
+  }
+  
+  .show-sidebar-button:hover {
+    background-color: #3c4043;
+  }
+  
+  .leaflet-popup-content-wrapper {
+    background-color: #303134;
+    color: #e8eaed;
+  }
+  
+  .leaflet-popup-content b {
+    color: #e8eaed;
+  }
+}
+
+/* Reduced motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  .user-location-marker .pulse {
+    animation: none;
+  }
+}
+
+/* Touch device optimizations */
+@media (pointer: coarse) {
+  .feature-button,
+  #search-button,
+  .menu-bar button,
+  .toggle-button,
+  .show-sidebar-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .leaflet-bar a {
+    min-width: 36px;
+    min-height: 36px;
+    line-height: 36px;
+  }
+}
+
+/* Menu dropdown styles */
+.menu-dropdown {
+  display: none;
+  position: absolute;
+  top: 50px;
+  left: 10px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  z-index: 1001;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px;
+  backdrop-filter: blur(10px);
+  min-width: 200px;
+}
+
+.menu-dropdown.show {
+  display: flex;
+}
+
+#menu-toggle {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#menu-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
