@@ -14,6 +14,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       <button id="show-weather" class="ai-feature">🌦️ Weather</button>
       <button id="show-anomalies" class="ai-feature">🔍 Anomalies</button>
       <button id="show-events" class="ai-feature">📅 Events</button>
+      <button id="show-traffixai" class="ai-feature">🤖 Live AI Junction</button>
       <div class="separator"></div>
       <button id="show-analytics-top">📊 Analytics</button>
     </div>
@@ -138,7 +139,68 @@ const setupMenuBarListeners = () => {
       showEventsDashboard(service);
     });
   });
+
+  document.getElementById('show-traffixai')?.addEventListener('click', () => {
+    import('./traffixai-service').then(({ TraffixAIService }) => {
+      showTraffixAIDashboard(new TraffixAIService());
+    });
+  });
 };
+
+// Live AI junction dashboard — real data from the TraffixAI control brain.
+function showTraffixAIDashboard(service: any) {
+  const existing = document.getElementById('traffixai-dashboard');
+  if (existing) existing.remove();
+
+  const panel = document.createElement('div');
+  panel.id = 'traffixai-dashboard';
+  panel.className = 'ai-dashboard';
+  panel.style.cssText =
+    'position:fixed;top:60px;right:20px;width:340px;max-height:80vh;overflow:auto;' +
+    'background:#0b1120;color:#e2e8f0;border:1px solid #1e293b;border-radius:14px;' +
+    'padding:16px;z-index:9999;font-family:system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)';
+  document.body.appendChild(panel);
+
+  const render = (junctions: any[]) => {
+    if (!junctions.length) {
+      panel.innerHTML =
+        `<b>🤖 Live AI Junction</b><p style="color:#94a3b8">Waiting for TraffixAI backend…<br>` +
+        `Start it: <code>uvicorn backend.main:app --port 8000</code></p>` +
+        `<button id="traffixai-close" style="margin-top:8px">Close</button>`;
+      document.getElementById('traffixai-close')?.addEventListener('click', () => {
+        service.stop(); panel.remove();
+      });
+      return;
+    }
+    const j = junctions[0];
+    const color = j.density === 'HIGH' ? '#ef4444' : j.density === 'MEDIUM' ? '#f59e0b' : '#22c55e';
+    const row = (d: string) =>
+      `<tr><td>${d}</td><td style="text-align:right">${j.vehicleCount[d]}</td>` +
+      `<td style="text-align:right;color:${j.queue[d] >= 7 ? '#ef4444' : j.queue[d] >= 3 ? '#f59e0b' : '#22c55e'}">${j.queue[d]}</td></tr>`;
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>🤖 Live AI Junction</b>
+        <span style="background:${color};color:#04283a;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700">${j.density}</span>
+      </div>
+      <div style="font-size:12px;color:#94a3b8;margin:4px 0 10px">${j.name} · t=${Math.round(j.sim_time)}s · phase ${j.phase}</div>
+      <table style="width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums">
+        <thead><tr style="color:#94a3b8;font-size:12px"><th style="text-align:left">Dir</th><th style="text-align:right">Cars</th><th style="text-align:right">Queue</th></tr></thead>
+        <tbody>${['N', 'S', 'E', 'W'].map(row).join('')}</tbody>
+      </table>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <div style="flex:1;text-align:center;background:#0b1428;border:1px solid #1e293b;border-radius:10px;padding:8px"><div style="font-size:22px;font-weight:800">${j.totalQueue}</div><div style="font-size:11px;color:#94a3b8">queued</div></div>
+        <div style="flex:1;text-align:center;background:#0b1428;border:1px solid #1e293b;border-radius:10px;padding:8px"><div style="font-size:22px;font-weight:800">${Math.round(j.avgWaitTime)}s</div><div style="font-size:11px;color:#94a3b8">max wait</div></div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:#cbd5e1;line-height:1.5;border-left:3px solid #38bdf8;padding-left:10px">${service.explain(j)}</div>
+      <button id="traffixai-close" style="margin-top:12px">Close</button>
+    `;
+    document.getElementById('traffixai-close')?.addEventListener('click', () => {
+      service.stop(); panel.remove();
+    });
+  };
+
+  service.startPolling(render, 1500);
+}
 
 // AI Dashboard Functions
 function showAdaptiveLearningDashboard(service: any) {
