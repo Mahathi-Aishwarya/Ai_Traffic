@@ -1,16 +1,38 @@
 // API Configuration
+//
+// SECURITY: keys come from environment variables (see .env.example), NOT hardcoded.
+// Vite exposes only vars prefixed with VITE_ to the browser. Create a local .env
+// (git-ignored) from .env.example and put your keys there.
+//
+// NOTE: a browser app cannot truly hide a secret. MAPPLS_CLIENT_SECRET in
+// particular should be used only via a server-side token proxy in production
+// (e.g. the TraffixAI backend), never shipped to the client. The value below is
+// read from env purely so local dev keeps working.
+const env = import.meta.env as Record<string, string | undefined>;
+
+function requireKey(name: string): string {
+  const v = env[name];
+  if (!v) {
+    console.warn(`[config] missing ${name} — set it in your .env file`);
+  }
+  return v ?? '';
+}
+
 export const API_CONFIG = {
   // TomTom API Key
-  TOMTOM_API_KEY: 'TGlRQ9m4P8IqWRmgZ0PYcg1TBNhnGthF',
-  
+  TOMTOM_API_KEY: requireKey('VITE_TOMTOM_API_KEY'),
+
   // Mapbox API Key
-  MAPBOX_API_KEY: 'pk.eyJ1IjoieWVzaGgiLCJhIjoiY21oaXBoN2kyMHZxbzJsc2hmOHBveTZmaCJ9.DkNrgvhMh1VSxZAIrHWSjA',
-  
+  MAPBOX_API_KEY: requireKey('VITE_MAPBOX_API_KEY'),
+
   // Mappls (MapmyIndia) API Keys - Sign up at https://apis.mappls.com/
-  MAPPLS_API_KEY: '20e680d1d47d22072eb1176303c9f84d', // REST API Key
-  MAPPLS_CLIENT_ID: '96dHZVzsAuuge7zfpneyT3WXShm334feSF5UZgAa1v7Gq_F9A7LM5ZltAyzW5wCYCUB7Wdk0fUp3451dZoFVfQ==', // Client ID
-  MAPPLS_CLIENT_SECRET: 'lrFxI-iSEg99F-5hhe3-QfkAMH6mfFU3aKY0ecNpBcMwCJW0Z19ZIdCvDXa743X3dnH_JuU7MRodG2Pb4UMGso0yCtCDJWLw', // Client Secret
-  
+  MAPPLS_API_KEY: requireKey('VITE_MAPPLS_API_KEY'),       // REST API Key
+  MAPPLS_CLIENT_ID: requireKey('VITE_MAPPLS_CLIENT_ID'),   // Client ID
+  MAPPLS_CLIENT_SECRET: requireKey('VITE_MAPPLS_CLIENT_SECRET'), // Client Secret (dev only)
+
+  // TraffixAI backend (the control brain) — live junction data lives here.
+  TRAFFIXAI_API: env['VITE_TRAFFIXAI_API'] ?? 'http://localhost:8000',
+
   // TomTom API Endpoints
   TOMTOM_ENDPOINTS: {
     // Map Display API
